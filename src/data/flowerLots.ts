@@ -1,0 +1,55 @@
+import type { FlowerLot } from "../types/flower";
+
+export const flowerLots: FlowerLot[] = [
+  {
+    id: "lot-rose-001",
+    name: "Royal Crimson Roses",
+    species: "Rosa hybrid tea",
+    companyName: "Flora Delta Export",
+    country: "Netherlands",
+    location: ["coldStorage", "dock-A2"],
+    photoUrl:
+      "https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=1200&q=80",
+    color: "Crimson",
+    amount: 320,
+    stamLengthCmMin: 45,
+    ripeness: 84,
+    lightingStrategy: "indoor",
+    harvestDate: "2026-02-18",
+    notes: "Uniform heads and strong stem quality",
+  },
+  {
+    id: "lot-tulip-002",
+    name: "Sunrise Tulip Mix",
+    species: "Tulipa gesneriana",
+    companyName: "Nordic Bloom Logistics",
+    country: "Denmark",
+    location: ["coldStorage", "qualityControl"],
+    photoUrl:
+      "https://images.unsplash.com/photo-1526045431048-f857369baa09?auto=format&fit=crop&w=1200&q=80",
+    color: "Yellow",
+    amount: 540,
+    stamLengthCmMin: 28,
+    ripeness: 76,
+    lightingStrategy: "outdoor",
+    harvestDate: "2026-02-19",
+    notes: "Packed in 9 bunches with mixed bulb maturity",
+  },
+  {
+    id: "lot-lily-003",
+    name: "Snowline Oriental Lilies",
+    species: "Lilium orientalis",
+    companyName: "Andes Petal Collective",
+    country: "Ecuador",
+    location: ["coldStorage", "dock-C1", "customs-ready"],
+    photoUrl:
+      "https://images.unsplash.com/photo-1561181286-d5c53b48f29d?auto=format&fit=crop&w=1200&q=80",
+    color: "White",
+    amount: 210,
+    stamLengthCmMin: 55,
+    ripeness: 81,
+    lightingStrategy: "indoor",
+    harvestDate: "2026-02-17",
+    notes: "Premium grade with low bruising index",
+  },
+];
