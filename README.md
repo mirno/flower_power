@@ -101,6 +101,21 @@ make install  # npm install
 make dev-shell
 ```
 
+## GitHub Pages deployment
+
+This repo can be deployed to a `gh-pages` branch from `dist/`.
+
+```bash
+make pages-info
+make pages-build REPO_NAME=flower_power
+make deploy-ghpages REPO_NAME=flower_power
+```
+
+Notes:
+- `pages-build` sets Vite's `--base` to `/<repo-name>/`, creates `dist/.nojekyll`, and copies `dist/index.html` to `dist/404.html` for SPA routing fallback.
+- If your remote is configured, `REPO_NAME` is inferred automatically from `origin`; otherwise pass it explicitly.
+- After pushing, enable GitHub Pages in repository settings to serve from branch `gh-pages` and root `/`.
+
 ## Key files
 
 - `src/types/flower.ts`

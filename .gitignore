@@ -5,6 +5,7 @@ node_modules
 .vite
 dist
 .direnv
+.gh-pages
 *.tsbuildinfo
 tailwind.config.js
 tailwind.config.d.ts
