@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package flowerpower.catalog.v1;
+
+option go_package = "flower_power/services/catalog/api/gen/catalogv1;catalogv1";
+
+service CatalogService {
+  rpc RegisterFlowerType(RegisterFlowerTypeRequest) returns (RegisterFlowerTypeResponse);
+  rpc InsertLot(InsertLotRequest) returns (InsertLotResponse);
+  rpc GetLot(GetLotRequest) returns (GetLotResponse);
+}
+
+message RegisterFlowerTypeRequest {
+  string code = 1;
+  string name = 2;
+  string color = 3;
+  string team = 4;
+}
+
+message RegisterFlowerTypeResponse {
+  FlowerType flower_type = 1;
+}
+
+message InsertLotRequest {
+  string provider_id = 1;
+  string actor_provider_id = 2;
+  string flower_type_id = 3;
+  int32 amount = 4;
+  int32 stem_length_cm_min = 5;
+  string ripeness = 6;
+  string lighting_strategy = 7;
+  string country = 8;
+  string location = 9;
+  string idempotency_key = 10;
+}
+
+message InsertLotResponse {
+  Lot lot = 1;
+}
+
+message GetLotRequest {
+  string lot_id = 1;
+}
+
+message GetLotResponse {
+  Lot lot = 1;
+}
+
+message FlowerType {
+  string id = 1;
+  string code = 2;
+  string name = 3;
+  string color = 4;
+  string team = 5;
+  string created_at = 6;
+}
+
+message Lot {
+  string id = 1;
+  string provider_id = 2;
+  string flower_type_id = 3;
+  int32 amount = 4;
+  int32 stem_length_cm_min = 5;
+  string ripeness = 6;
+  string lighting_strategy = 7;
+  string country = 8;
+  string location = 9;
+  string created_at = 10;
+  bool idempotent_replay = 11;
+}

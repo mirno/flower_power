@@ -1,0 +1,164 @@
+openapi: 3.0.3
+info:
+  title: Flower Catalog Service API
+  version: 0.1.0
+  description: |
+    Catalog and insertion service for flower types and provider lots.
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/flower-types:
+    post:
+      summary: Register a flower type
+      operationId: registerFlowerType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterFlowerTypeRequest'
+      responses:
+        '201':
+          description: Flower type created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FlowerType'
+        '409':
+          description: Duplicate flower type code
+  /v1/lots:
+    post:
+      summary: Insert a provider lot
+      operationId: insertLot
+      parameters:
+        - in: header
+          name: X-Provider-ID
+          required: true
+          schema:
+            type: string
+          description: Authenticated provider ID from gateway/token claims
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsertLotRequest'
+      responses:
+        '201':
+          description: Lot inserted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lot'
+        '200':
+          description: Idempotent replay; existing lot returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lot'
+        '403':
+          description: Provider mismatch
+        '409':
+          description: Idempotency conflict
+        '422':
+          description: Unknown flower type
+  /v1/lots/{id}:
+    get:
+      summary: Get lot by ID
+      operationId: getLot
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lot found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lot'
+        '404':
+          description: Lot not found
+components:
+  schemas:
+    RegisterFlowerTypeRequest:
+      type: object
+      required: [code, name, team]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        team:
+          type: string
+    InsertLotRequest:
+      type: object
+      required:
+        [providerId, flowerTypeId, amount, stemLengthCmMin, idempotencyKey]
+      properties:
+        providerId:
+          type: string
+        flowerTypeId:
+          type: string
+        amount:
+          type: integer
+          minimum: 1
+        stemLengthCmMin:
+          type: integer
+          minimum: 1
+        ripeness:
+          type: string
+        lightingStrategy:
+          type: string
+        country:
+          type: string
+        location:
+          type: string
+        idempotencyKey:
+          type: string
+    FlowerType:
+      type: object
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        name:
+          type: string
+        color:
+          type: string
+        team:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Lot:
+      type: object
+      properties:
+        id:
+          type: string
+        providerId:
+          type: string
+        flowerTypeId:
+          type: string
+        amount:
+          type: integer
+        stemLengthCmMin:
+          type: integer
+        ripeness:
+          type: string
+        lightingStrategy:
+          type: string
+        country:
+          type: string
+        location:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        idempotentReplay:
+          type: boolean
