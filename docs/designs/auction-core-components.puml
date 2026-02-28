@@ -1,0 +1,42 @@
+@startuml
+!include <C4/C4_Component>
+
+title Flower Power - Auction Core Components (C4 Level 3)
+LAYOUT_LEFT_RIGHT()
+
+Container(gateway, "API Gateway / BFF", "Go", "External API entrypoint")
+Container(catalogService, "Flower Catalog Service", "Go", "Lot metadata source")
+Container(messageBus, "Event Bus", "NATS / Kafka", "Integration events")
+
+Container_Boundary(auctionCore, "Auction Core Service") {
+  Component(commandApi, "Auction Command API", "Go HTTP/gRPC", "Receives commands: queue lot, start lot, place bid, close lot")
+  Component(queryApi, "Auction Query API", "Go HTTP/WebSocket", "Serves live clock, queue, and lot state")
+  Component(queueManager, "Provider Queue Manager", "Go domain component", "Maintains strict FIFO queue per provider")
+  Component(clockEngine, "Clock Engine", "Go scheduler", "Controls tick cadence and price progression")
+  Component(orchestrator, "Auction Orchestrator", "Go domain service", "Coordinates lot lifecycle and transitions")
+  Component(bidValidator, "Bid Validator", "Go policy component", "Validates increment, timing window, and actor permissions")
+  Component(stateRepository, "Auction State Repository", "Go persistence adapter", "Persists queue and auction state")
+  Component(eventOutbox, "Event Outbox Publisher", "Go worker", "Publishes reliable domain events")
+  ComponentDb(auctionDb, "Auction DB", "PostgreSQL", "State tables + outbox table")
+}
+
+Rel(gateway, commandApi, "Sends auction commands", "HTTP/gRPC")
+Rel(gateway, queryApi, "Reads live auction state", "HTTP/WebSocket")
+
+Rel(commandApi, bidValidator, "Validates incoming commands")
+Rel(commandApi, orchestrator, "Executes valid commands")
+Rel(orchestrator, queueManager, "Dequeues/enqueues provider lots")
+Rel(orchestrator, clockEngine, "Starts/stops and advances clock cycle")
+Rel(orchestrator, stateRepository, "Persists lifecycle transitions")
+Rel(queueManager, stateRepository, "Reads/writes FIFO queue state")
+Rel(clockEngine, stateRepository, "Stores clock snapshots")
+
+Rel(orchestrator, catalogService, "Fetches lot + flower type constraints", "HTTP/gRPC")
+
+Rel(stateRepository, auctionDb, "Reads/writes runtime state", "SQL")
+Rel(orchestrator, eventOutbox, "Writes lot/bid transition events")
+Rel(clockEngine, eventOutbox, "Writes tick/price events")
+Rel(eventOutbox, messageBus, "Publishes integration events", "Async")
+
+SHOW_LEGEND()
+@enduml

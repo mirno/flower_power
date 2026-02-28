@@ -1,0 +1,52 @@
+@startuml
+!include <C4/C4_Container>
+
+title Flower Power - Container View (C4 Level 2)
+LAYOUT_LEFT_RIGHT()
+
+Person(provider, "Provider")
+Person(buyer, "Buyer")
+Person(operator, "Market Operator")
+System_Ext(identityProvider, "External Identity Provider", "OIDC / OAuth2")
+
+System_Boundary(flowerPower, "Flower Power Platform") {
+  Container(frontend, "Web Front-End", "React / TypeScript", "Provider, buyer, and operator web experiences")
+  Container(gateway, "API Gateway / BFF", "Go", "Single public API, auth checks, and websocket fan-out")
+  Container(authService, "Registration & Auth Service", "Go", "Provider/buyer onboarding, roles, account metadata")
+  Container(catalogService, "Flower Catalog Service", "Go", "Flower type registry and flower lot insertion")
+  Container(auctionCore, "Auction Core Service", "Go", "Clock + auction orchestration + per-provider FIFO queue")
+  Container(bidLedger, "Bid Ledger Service", "Go", "Event-sourced bid history and query projections")
+  Container(messageBus, "Event Bus", "NATS / Kafka", "Asynchronous transport for domain events")
+
+  ContainerDb(authDb, "Auth DB", "PostgreSQL", "Users, organizations, roles, provider-buyer links")
+  ContainerDb(catalogDb, "Catalog DB", "PostgreSQL", "Flower types, lot templates, lot metadata")
+  ContainerDb(auctionDb, "Auction DB", "PostgreSQL", "Runtime auction state, provider queue state")
+  ContainerDb(eventStore, "Bid Event Store", "EventStoreDB / PostgreSQL", "Immutable bid and auction event stream")
+  ContainerDb(readModels, "Read Models DB", "PostgreSQL / ClickHouse", "Timeline and analytics projections")
+}
+
+Rel(provider, frontend, "Uses provider portal")
+Rel(buyer, frontend, "Uses buyer console")
+Rel(operator, frontend, "Uses operator console")
+Rel(frontend, gateway, "Calls APIs and subscribes to live updates", "HTTPS + WebSocket")
+
+Rel(gateway, authService, "Registration/login/profile flows", "HTTP/gRPC")
+Rel(gateway, catalogService, "Lot and flower type management", "HTTP/gRPC")
+Rel(gateway, auctionCore, "Live auction commands and reads", "HTTP/gRPC")
+Rel(gateway, bidLedger, "History and audit reads", "HTTP/gRPC")
+
+Rel(authService, identityProvider, "Federates authentication", "OIDC")
+Rel(authService, authDb, "Reads/writes identities and roles", "SQL")
+
+Rel(catalogService, catalogDb, "Reads/writes lot and flower metadata", "SQL")
+
+Rel(auctionCore, catalogService, "Fetches lot data and flower constraints", "HTTP/gRPC")
+Rel(auctionCore, auctionDb, "Reads/writes auction runtime and queue state", "SQL")
+Rel(auctionCore, messageBus, "Publishes auction lifecycle events", "Async")
+
+Rel(bidLedger, messageBus, "Consumes bid and auction events", "Async")
+Rel(bidLedger, eventStore, "Appends immutable event stream", "SQL")
+Rel(bidLedger, readModels, "Builds query projections", "SQL")
+
+SHOW_LEGEND()
+@enduml

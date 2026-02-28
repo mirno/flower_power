@@ -22,6 +22,9 @@
           nodePackages.typescript
           nodePackages.typescript-language-server
           nodePackages.prettier
+          plantuml
+          plantuml-c4
+
         ];
 
         shellHook = ''

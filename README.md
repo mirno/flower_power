@@ -22,6 +22,7 @@ Design inspiration reference:
 - Vite
 - TailwindCSS
 - `react-oidc-context` + `oidc-client-ts`
+- Go (backend services)
 - Nix Flakes + direnv
 
 ## Repository setup
@@ -99,7 +100,18 @@ make preview  # preview built assets
 make check    # test + build
 make install  # npm install
 make dev-shell
+make catalog-test   # run Go tests for first backend service
+make catalog-build  # build Go catalog service binary
+make catalog-run    # run Go catalog service on :8080 (or PORT)
 ```
+
+## Backend services (in progress)
+
+- First implemented service: `services/catalog` (Flower Catalog / Insertion).
+- Service docs: `services/catalog/README.md`
+- API contracts:
+  - `services/catalog/api/openapi.yaml`
+  - `services/catalog/api/catalog.proto`
 
 ## GitHub Pages deployment
 

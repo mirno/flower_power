@@ -6,6 +6,9 @@ node_modules
 dist
 .direnv
 .gh-pages
+.gocache
+services/catalog/.gocache
+services/catalog/catalogd
 *.tsbuildinfo
 tailwind.config.js
 tailwind.config.d.ts

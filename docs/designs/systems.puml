@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Context>
+
+title Flower Power - System Context (C4 Level 1)
+LAYOUT_LEFT_RIGHT()
+
+Person(provider, "Provider", "Supplies flower lots and tracks sales queue position")
+Person(buyer, "Buyer", "Participates in auctions and places bids")
+Person(operator, "Market Operator", "Supervises clock/queue health and auction operations")
+
+System(flowerPower, "Flower Power Platform", "Clock-based flower auction platform")
+
+System_Ext(identityProvider, "External Identity Provider", "OIDC / OAuth2")
+System_Ext(settlement, "Settlement / ERP", "Invoicing and settlement integration (future)")
+
+Rel(provider, flowerPower, "Registers, inserts flower lots, watches provider queue", "Web + API")
+Rel(buyer, flowerPower, "Authenticates, watches auction clock, places bids", "Web + API")
+Rel(operator, flowerPower, "Monitors live operations and handles incidents", "Ops UI")
+Rel(flowerPower, identityProvider, "Delegates login and token verification", "OIDC")
+Rel(flowerPower, settlement, "Exports winning bids and sale outcomes", "Events + API")
+
+SHOW_LEGEND()
+@enduml
